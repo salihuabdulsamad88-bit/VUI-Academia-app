@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VUI Academia - Elite Academic Resources</title>
+    <meta name="description" content="Access top-tier academic PDFs across various departments.">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="VUI Academia Logo">
+            <span>VUI Academia</span>
+        </a>
+        
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                <span style="color: var(--text-muted); font-weight: 500; margin-right: 1rem;">Hi, {{ current_user.username }}</span>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary hover-lift" style="padding: 0.4rem 1rem;">Get Started</a>
+            {% endif %}
+            
+            <button id="theme-toggle" class="btn btn-outline" style="padding: 0.4rem; border: none;" aria-label="Toggle Theme">
+                <i data-feather="moon" id="theme-icon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="app-container">
+        {% if current_user.is_authenticated %}
+        <aside class="global-sidebar slide-in-left">
+            <div class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i data-feather="grid"></i> Dashboard
+                </a>
+                <a href="{{ url_for('study_hub') }}" class="{% if request.endpoint and 'study' in request.endpoint or 'flashcard' in request.endpoint or 'quiz' in request.endpoint %}active{% endif %}">
+                    <i data-feather="book-open"></i> Study Hub
+                </a>
+                <a href="{{ url_for('account') }}" class="{% if request.endpoint == 'account' %}active{% endif %}">
+                    <i data-feather="user"></i> My Account
+                </a>
+                <a href="{{ url_for('recent_history') }}" class="{% if request.endpoint == 'recent_history' %}active{% endif %}">
+                    <i data-feather="clock"></i> Recent History
+                </a>
+                <a href="{{ url_for('bookmarks_view') }}" class="{% if request.endpoint == 'bookmarks_view' %}active{% endif %}">
+                    <i data-feather="bookmark"></i> Bookmarks
+                </a>
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin') }}" class="{% if request.endpoint == 'admin' %}active{% endif %}">
+                    <i data-feather="settings"></i> Admin Panel
+                </a>
+                {% endif %}
+                {% if current_user.subscription_status != 'active' and not current_user.is_admin %}
+                <a href="{{ url_for('checkout') }}" style="color: var(--accent-cyan);">
+                    <i data-feather="star"></i> Upgrade
+                </a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="margin-top: 2rem; color: #fca5a5;">
+                    <i data-feather="log-out"></i> Logout
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="main-content fade-in">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        feather.replace();
+        
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register("{{ url_for('static', filename='sw.js') }}")
+                    .then(registration => console.log('ServiceWorker registered'))
+                    .catch(error => console.log('ServiceWorker registration failed:', error));
+            });
+        }
+    </script>
+</body>
+</html>

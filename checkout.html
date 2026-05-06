@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="glass-panel" style="max-width: 600px; margin: 4rem auto; padding: 3rem; text-align: center;">
+        <i data-feather="lock" style="width: 64px; height: 64px; color: var(--accent-blue); margin-bottom: 1rem;"></i>
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Premium Access Required</h2>
+        
+        {% if current_user.subscription_status == 'expired' %}
+            <div style="background: rgba(220, 38, 38, 0.1); color: #fca5a5; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 2rem;">
+                Your 1-day free trial has expired.
+            </div>
+        {% endif %}
+        
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">
+            To continue accessing the VUI Academia library, please subscribe to our premium plan.
+        </p>
+        
+        <div style="background: rgba(0,0,0,0.2); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--accent-blue); margin-bottom: 2rem;">
+            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Unlimited Access</h3>
+            <div style="font-size: 3rem; font-weight: 700; color: white; margin-bottom: 1rem; font-family: 'Outfit', sans-serif;">
+                ₦2,000<span style="font-size: 1rem; color: var(--text-muted); font-weight: 400;"> / month</span>
+            </div>
+            <ul style="list-style: none; text-align: left; margin: 0 auto; max-width: 250px;">
+                <li style="margin-bottom: 0.5rem;"><i data-feather="check" style="color: var(--accent-cyan); width: 16px; height: 16px; margin-right: 8px;"></i> Access to all 300+ PDFs</li>
+                <li style="margin-bottom: 0.5rem;"><i data-feather="check" style="color: var(--accent-cyan); width: 16px; height: 16px; margin-right: 8px;"></i> Save & Bookmark files</li>
+                <li style="margin-bottom: 0.5rem;"><i data-feather="check" style="color: var(--accent-cyan); width: 16px; height: 16px; margin-right: 8px;"></i> Priority support</li>
+            </ul>
+        </div>
+        
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.2rem; padding: 1rem;">
+                Pay Securely via Paystack (Stub)
+            </button>
+        </form>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 1rem;">
+            *This is a mock checkout flow for the beta version.
+        </p>
+    </div>
+</div>
+{% endblock %}

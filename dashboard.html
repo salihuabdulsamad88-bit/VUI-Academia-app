@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+    {% if trial_remaining %}
+    <div class="trial-banner">
+        <div>
+            <h3 style="margin-bottom: 0.25rem;">Free Trial Active</h3>
+            <p style="margin: 0; color: rgba(255,255,255,0.8);">Your trial expires in {{ trial_remaining.seconds // 3600 }} hours and {{ (trial_remaining.seconds // 60) % 60 }} minutes.</p>
+        </div>
+        <a href="{{ url_for('checkout') }}" class="btn btn-primary">Upgrade Now</a>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Filters -->
+        <aside class="glass-panel filters-panel">
+            <form method="GET" action="{{ url_for('dashboard') }}" style="margin-bottom: 1.5rem;">
+                <input type="text" name="q" placeholder="Search PDFs..." class="form-control" value="{{ request.args.get('q', '') }}">
+            </form>
+
+            <div class="filter-group">
+                <h3>Department</h3>
+                <ul class="filter-list">
+                    <li><a href="{{ url_for('dashboard', department='all', level=request.args.get('level', 'all')) }}" class="{% if request.args.get('department', 'all') == 'all' %}active{% endif %}">All Departments</a></li>
+                    <li><a href="{{ url_for('dashboard', department='Nursing', level=request.args.get('level', 'all')) }}" class="{% if request.args.get('department') == 'Nursing' %}active{% endif %}">Nursing</a></li>
+                    <li><a href="{{ url_for('dashboard', department='Physiotherapy', level=request.args.get('level', 'all')) }}" class="{% if request.args.get('department') == 'Physiotherapy' %}active{% endif %}">Physiotherapy</a></li>
+                    <li><a href="{{ url_for('dashboard', department='Cyber Security', level=request.args.get('level', 'all')) }}" class="{% if request.args.get('department') == 'Cyber Security' %}active{% endif %}">Cyber Security</a></li>
+                    <li><a href="{{ url_for('dashboard', department='Software Engineering', level=request.args.get('level', 'all')) }}" class="{% if request.args.get('department') == 'Software Engineering' %}active{% endif %}">Software Engineering</a></li>
+                    <li><a href="{{ url_for('dashboard', department='Medicine and Surgery', level=request.args.get('level', 'all')) }}" class="{% if request.args.get('department') == 'Medicine and Surgery' %}active{% endif %}">Medicine and Surgery</a></li>
+                </ul>
+            </div>
+            
+            <div class="filter-group">
+                <h3>Level</h3>
+                <ul class="filter-list">
+                    <li><a href="{{ url_for('dashboard', department=request.args.get('department', 'all'), level='all') }}" class="{% if request.args.get('level', 'all') == 'all' %}active{% endif %}">All Levels</a></li>
+                    <li><a href="{{ url_for('dashboard', department=request.args.get('department', 'all'), level='100') }}" class="{% if request.args.get('level') == '100' %}active{% endif %}">100 Level</a></li>
+                    <li><a href="{{ url_for('dashboard', department=request.args.get('department', 'all'), level='200') }}" class="{% if request.args.get('level') == '200' %}active{% endif %}">200 Level</a></li>
+                    <li><a href="{{ url_for('dashboard', department=request.args.get('department', 'all'), level='300') }}" class="{% if request.args.get('level') == '300' %}active{% endif %}">300 Level</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content Grid -->
+        <main>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Document Library</h2>
+                <span style="color: var(--text-muted);">{{ documents|length }} items</span>
+            </div>
+            
+            {% if documents %}
+            <div class="doc-grid">
+                {% for doc in documents %}
+                <div class="glass-panel doc-card">
+                    <span class="doc-badge">{{ doc.department }}</span>
+                    <h3 class="doc-title">{{ doc.title }}</h3>
+                    <div class="doc-meta">
+                        <span><i data-feather="layers" style="width: 14px; height: 14px;"></i> {{ doc.level }} Level</span>
+                        <span style="margin-left: 1rem;"><i data-feather="calendar" style="width: 14px; height: 14px;"></i> {{ doc.upload_date.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <div class="doc-actions" style="flex-wrap: wrap; gap: 0.5rem;">
+                        <a href="{{ url_for('view_document', doc_id=doc.id) }}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Read PDF</a>
+                        <form method="POST" action="{{ url_for('generate_materials', doc_id=doc.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-outline" style="padding: 0.5rem; font-size: 0.9rem;" title="Auto-Generate Study Materials">
+                                <i data-feather="zap" style="width: 16px; height: 16px; color: #fbbf24;"></i> Generate
+                            </button>
+                        </form>
+                        <button class="bookmark-btn {% if doc.id in bookmarks %}active{% endif %}" data-doc-id="{{ doc.id }}" aria-label="Bookmark">
+                            <i data-feather="bookmark"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="glass-panel" style="margin-top: 2rem; padding: 4rem 2rem; text-align: center;">
+                <i data-feather="inbox" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                <h3 style="color: var(--text-muted);">No documents found</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Try adjusting your search or filters.</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

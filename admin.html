@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>Admin Dashboard</h2>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Upload Form -->
+        <aside>
+            <div class="glass-panel" style="padding: 1.5rem; position: sticky; top: 100px;">
+                <h3 style="margin-bottom: 1.5rem;">Upload New PDF</h3>
+                <form method="POST" action="{{ url_for('admin') }}" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label" for="title">Document Title</label>
+                        <input type="text" id="title" name="title" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="department">Department</label>
+                        <select id="department" name="department" class="form-control" required style="appearance: none;">
+                            <option value="Nursing">Nursing</option>
+                            <option value="Physiotherapy">Physiotherapy</option>
+                            <option value="Cyber Security">Cyber Security</option>
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="Medical Laboratory Science">Medical Laboratory Science</option>
+                            <option value="Medicine and Surgery">Medicine and Surgery</option>
+                            <option value="General Studies">General Studies</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="level">Academic Level</label>
+                        <select id="level" name="level" class="form-control" required style="appearance: none;">
+                            <option value="100">100 Level</option>
+                            <option value="200">200 Level</option>
+                            <option value="300">300 Level</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="file">PDF File (Max 50MB)</label>
+                        <input type="file" id="file" name="file" accept=".pdf" class="form-control" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Upload Document</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Managed Documents -->
+        <main>
+            <div class="glass-panel" style="padding: 1.5rem;">
+                <h3 style="margin-bottom: 1.5rem;">Manage Uploads</h3>
+                
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-glass);">
+                                <th style="padding: 1rem; color: var(--text-muted); font-weight: 500;">Title</th>
+                                <th style="padding: 1rem; color: var(--text-muted); font-weight: 500;">Department</th>
+                                <th style="padding: 1rem; color: var(--text-muted); font-weight: 500;">Level</th>
+                                <th style="padding: 1rem; color: var(--text-muted); font-weight: 500;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 1rem; font-weight: 500;">{{ doc.title }}</td>
+                                <td style="padding: 1rem;">
+                                    <span class="doc-badge">{{ doc.department }}</span>
+                                </td>
+                                <td style="padding: 1rem;">{{ doc.level }}</td>
+                                <td style="padding: 1rem;">
+                                    <form method="POST" action="{{ url_for('delete_document', doc_id=doc.id) }}" onsubmit="return confirm('Are you sure you want to delete this document?');" style="display: inline;">
+                                        <button type="submit" class="btn btn-outline" style="padding: 0.4rem 0.8rem; border-color: rgba(220, 38, 38, 0.5); color: #fca5a5;">
+                                            <i data-feather="trash-2" style="width: 16px; height: 16px;"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                                    No documents uploaded yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
